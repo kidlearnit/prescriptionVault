@@ -1,5 +1,5 @@
-# Medical Record dApp
-On-chain medical record management on IOTA (Move) with a modern Next.js frontend. The app demonstrates full-stack integration: a Move smart contract (shared object), React UI, and deployment tooling.
+# Prescription Vault dApp
+On-chain prescription management on IOTA (Move) with a modern Next.js frontend. The app demonstrates full-stack integration: a Move smart contract (shared object), React UI, and deployment tooling.
 
 ## Table of Contents
 - Introduction
@@ -17,19 +17,19 @@ On-chain medical record management on IOTA (Move) with a modern Next.js frontend
 - License
 
 ## Introduction
-This dApp stores patient medical records as shared objects on the IOTA network. Owners can update records and transfer ownership; anyone can read them. It showcases a simple yet extensible medical-record flow with clear on-chain state.
+This dApp stores prescriptions as shared objects on the IOTA network. Prescribers can create and revoke; pharmacies can mark dispensed and append fill events; anyone can read the shared object.
 
 ## Key Features
-- On-chain medical records (shared object) with structured fields.
-- Owner-only updates; ownership can be transferred.
-- Status and visit metadata (visit timestamp, doctor, notes, allergies, medications).
-- Ready-made React UI with wallet connect, create/update/transfer forms, and transaction status.
+- On-chain prescription shared object with structured fields (patient hash, prescriber, pharmacy, drug code, dosage, expiry, ciphertext hash, fill history).
+- Role-based actions: prescriber revoke; pharmacy dispense and append fill events.
+- Status tracking (active, revoked, dispensed) and auditable fill history.
+- Ready-made React UI with wallet connect, create/revoke/dispense/fill flows, and transaction status.
 
 ## Techniques & Architecture
-- Resource-oriented design (Move): `MedicalRecord` enforces ownership and prevents duplication.
-- Shared object pattern: records are globally readable while updates are permissioned.
+- Resource-oriented design (Move): `PrescriptionVault` enforces roles and prevents unauthorized state changes.
+- Shared object pattern: prescriptions are globally readable while role actions are permissioned.
 - React + dApp Kit: contract calls, wallet integration, and data fetching via `useIotaClientQuery`.
-- Radix UI primitives for accessible, themeable UI.
+- Radix UI primitives (and light styling) for an accessible UI.
 
 ## Technologies Used
 - IOTA Move (smart contract)
@@ -43,7 +43,7 @@ This dApp stores patient medical records as shared objects on the IOTA network. 
 ├── components/       # React components (UI)
 ├── hooks/            # Contract integration logic
 ├── lib/              # Network & package config
-└── contract/         # Move contracts (patient)
+└── contract/         # Move contracts (prescriptionvault)
 ```
 
 ## Installation & Setup
@@ -55,8 +55,8 @@ This dApp stores patient medical records as shared objects on the IOTA network. 
 
 ### 1. Smart Contract Deployment
 ```bash
-cd contract/patient
-move build
+cd contract/prescriptionvault
+iota move build
 # Or use the wrapper script from project root:
 # npm run iota-deploy
 # After publish, copy the Package ID from the output.
@@ -72,26 +72,26 @@ npm run dev
 ## Configuration
 Update `lib/config.ts` with the Package ID you published (testnet):
 ```ts
-export const TESTNET_PACKAGE_ID = "0x7d554224afc3ee774c7e6e8a755726e34d6f2b1444c4054b09b0e82742ffb3c3";
+export const TESTNET_PACKAGE_ID = "0xc925208bc43148316e247ee6deaa00b04813da950cd90d52fb726c3d0687b8b2";
 ```
 The app also has a fallback `DEFAULT_PACKAGE_ID` inside `hooks/useContract.ts`—keep it in sync with your deployed package.
 
-<img width="1556" height="912" alt="image" src="https://github.com/user-attachments/assets/6ff6a259-6e64-4ef6-aebd-6789c6d9861f" />
-
 ## Smart Contract API
-- `create(patient_name, age, gender, diagnosis, medications, allergies, notes, doctor, visit_ts_ms, last_updated_ms, status, ctx)`
-  - Creates and shares a `MedicalRecord`; owner = sender.
-- `update(record, patient_name, age, gender, diagnosis, medications, allergies, notes, doctor, visit_ts_ms, last_updated_ms, status, ctx)`
-  - Updates fields; only owner can call.
-- `transfer_ownership(record, new_owner, ctx)`
-  - Transfers ownership to another address.
+- `create(patient_hash, pharmacy, drug_code, dosage, expires_at_ms, ciphertext_hash, ctx)`
+  - Creates and shares a `PrescriptionVault`; prescriber = sender.
+- `revoke(prescription, ctx)`
+  - Prescriber-only; sets status to revoked.
+- `mark_dispensed(prescription, timestamp_ms, quantity, note, ctx)`
+  - Pharmacy-only; sets status to dispensed and records a fill event.
+- `append_fill_event(prescription, timestamp_ms, quantity, note, ctx)`
+  - Pharmacy-only; appends an additional fill event (not allowed if revoked).
 
 ## Contribution
 1) Fork the repo.  
 2) Create a feature branch (`git checkout -b feature/your-feature`).  
 3) Commit and push (`git commit -m "Add feature"`).  
 4) Open a Pull Request.
-image.png
+
 ## License
 MIT
 
