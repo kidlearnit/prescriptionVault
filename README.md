@@ -76,6 +76,8 @@ export const TESTNET_PACKAGE_ID = "0xc925208bc43148316e247ee6deaa00b04813da950cd
 ```
 The app also has a fallback `DEFAULT_PACKAGE_ID` inside `hooks/useContract.ts`—keep it in sync with your deployed package.
 
+<img width="1574" height="931" alt="image" src="https://github.com/user-attachments/assets/cbc73a3d-5f76-4206-b7c9-6ce1cbd7842c" />
+
 ## Smart Contract API
 - `create(patient_hash, pharmacy, drug_code, dosage, expires_at_ms, ciphertext_hash, ctx)`
   - Creates and shares a `PrescriptionVault`; prescriber = sender.
